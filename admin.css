@@ -1,0 +1,528 @@
+/* หลังบ้าน: หน้าตาแบบเครื่องมือจัดการ แยกจากหน้าบ้าน (โหลดหลัง style.css เพื่อทับค่าเดิม)
+   มือถือก่อน: เมนูเป็นแถบบน ตารางเป็นรายการแบบย่อ · จอ ≥ 900px: เมนูข้าง + ตารางเต็ม */
+
+body { background: #f4f6f3; }
+
+body::before,
+body::after { display: none; } /* ไม่ใช้พื้นหลังดอกไม้ */
+
+/* ---------- หน้าล็อกอิน ---------- */
+
+.login-brand {
+  margin-top: 30px;
+  text-align: center;
+  color: var(--dark);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.login-card {
+  margin-top: 16px;
+  border: 1px solid #e2e8e2;
+  box-shadow: 0 8px 24px rgba(36, 53, 43, .08);
+}
+
+/* ---------- เมนู (มือถือ = แถบบน) ---------- */
+
+#adminSection[hidden] { display: none; }
+
+.sidebar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "brand user" "nav nav";
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  background: var(--dark);
+  color: white;
+}
+
+.sidebar-brand {
+  grid-area: brand;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.sidebar-brand small {
+  display: block;
+  font-size: 13px;
+  font-weight: 300;
+  opacity: .8;
+}
+
+.sidebar-nav {
+  grid-area: nav;
+  display: flex;
+  gap: 6px;
+}
+
+.sidebar-nav button,
+.sidebar-nav a {
+  background: transparent;
+  color: rgba(255, 255, 255, .85);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.sidebar-nav button:hover,
+.sidebar-nav a:hover { background: rgba(255, 255, 255, .1); }
+
+.wide-only { display: none; } /* คำที่โชว์เฉพาะจอใหญ่ (มือถือที่แคบจะเหลือสั้น ๆ) */
+
+.sidebar-nav button[aria-current="page"] {
+  background: rgba(255, 255, 255, .18);
+  color: white;
+}
+
+.sidebar-user {
+  grid-area: user;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+#userEmail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .9;
+}
+
+.sidebar-user button {
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .4);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.sidebar-user button:hover { background: rgba(255, 255, 255, .26); }
+
+/* ---------- เนื้อหา ---------- */
+
+/* ในกริดจอใหญ่ margin:auto จาก style.css ทำให้หดตามเนื้อหาและลอยกลางแนวตั้ง จึงบังคับเต็มช่องและชิดบน */
+.dash {
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 12px 40px;
+}
+
+#dashMessage {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e3f4e8;
+  color: var(--dark);
+}
+
+#dashMessage:empty { margin: 0; padding: 0; }
+
+#dashMessage.error { background: #fdecea; }
+
+.panel {
+  background: white;
+  border: 1px solid #e2e8e2;
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-bottom: 18px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.view-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#plantTotal {
+  color: #718075;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+#addPlantButton { padding: 10px 16px; }
+
+/* ---------- ภาพรวม ---------- */
+
+.view-title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background: white;
+  border: 1px solid #e2e8e2;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.stat strong {
+  display: block;
+  color: var(--green);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.stat span {
+  color: #718075;
+  font-size: 14px;
+}
+
+.panel h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.overview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #edf1ed;
+}
+
+.overview-list li:first-child { border-top: 0; }
+
+.overview-list .message { justify-content: center; }
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-code {
+  color: var(--green);
+  font-size: 13px;
+}
+
+.item-main strong { font-weight: 500; }
+
+.item-note {
+  display: block;
+  color: #a35f00;
+  font-size: 13px;
+}
+
+.item-date {
+  color: #718075;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.overview-list .edit-button { flex-shrink: 0; }
+
+/* ---------- ตารางพรรณไม้ (มือถือ = รายการแบบย่อ) ---------- */
+
+.plant-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.plant-table thead { display: none; }
+
+.plant-table tr {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-top: 1px solid #edf1ed;
+}
+
+.plant-table td {
+  padding: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cell-thumb { grid-row: 1 / span 3; }
+
+.cell-code {
+  grid-column: 2;
+  color: var(--green);
+  font-size: 13px;
+}
+
+.cell-photos {
+  grid-column: 3;
+  grid-row: 1;
+  color: #718075;
+  font-size: 13px;
+}
+
+.cell-name {
+  grid-column: 2 / 4;
+  font-weight: 500;
+}
+
+.cell-location {
+  grid-column: 2;
+  color: #5d6d62;
+  font-size: 14px;
+}
+
+/* สถานะหมุด: ชิดขวาแถวเดียวกับสถานที่ปลูก */
+.cell-pin {
+  grid-column: 3;
+  grid-row: 3;
+  text-align: right;
+  white-space: nowrap;
+  color: #718075;
+  font-size: 13px;
+}
+
+.cell-pin.pinned { color: var(--green); }
+
+.cell-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.plant-table .message-row td {
+  grid-column: 1 / -1;
+  padding: 20px;
+}
+
+.thumb-button,
+.thumb-empty {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--light);
+}
+
+.thumb-button {
+  display: block;
+  padding: 0;
+}
+
+.thumb-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-empty {
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+/* แถวที่เพิ่งบันทึก: พื้นเหลืองแล้วจางหาย */
+@keyframes rowFlash {
+  0%, 30% { background: #fff1c2; }
+  100%    { background: transparent; }
+}
+
+.row-flash { animation: rowFlash 1.6s ease-out; }
+
+/* ---------- ฟอร์มใน popup ---------- */
+
+#plantDialog {
+  width: min(560px, 100% - 24px);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+}
+
+#plantDialog::backdrop { background: rgba(20, 35, 27, .5); }
+
+/* ช่องเลือกรูป: ซ่อนแบบที่ยังกด Tab ถึงและกด Enter/Space เปิดได้ (ถ้าใช้ hidden คนใช้แป้นพิมพ์จะเพิ่มรูปไม่ได้) */
+.add-image input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+}
+
+/* ระหว่างบันทึกกล่องรูปถูกล็อก (inert) ทำให้จางลงให้รู้ว่ากดไม่ได้ */
+.image-grid[inert] { opacity: .6; }
+
+.add-image:focus-within {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+#plantDialog .form-section {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: white;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ส่วนปักหมุดในฟอร์ม */
+.pin-field {
+  min-width: 0;
+  margin: 0 0 15px;
+  padding: 0;
+  border: 0;
+}
+
+.pin-field legend {
+  padding: 0;
+  margin-bottom: 7px;
+}
+
+.pin-map {
+  height: 240px;
+  border: 1px solid #dce6dc;
+  border-radius: 10px;
+}
+
+.pin-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pin-buttons button {
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.pin-buttons .cancel-button { margin-left: 0; }
+
+.pin-status,
+.pin-message {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.pin-message { color: #718075; }
+.pin-message:empty { display: none; }
+
+/* ระหว่างบันทึกหมุดถูกล็อก (inert) */
+.pin-field[inert] { opacity: .6; }
+
+/* ---------- จอใหญ่: เมนูข้าง + ตารางเต็ม ---------- */
+
+@media (min-width: 900px) {
+
+  #adminSection {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "brand" "nav" "user";
+    align-items: start;
+    gap: 22px;
+    padding: 24px 16px;
+  }
+
+  .sidebar-nav { flex-direction: column; }
+
+  .sidebar-nav button,
+  .sidebar-nav a { text-align: left; }
+
+  .wide-only { display: inline; }
+
+  .sidebar-user {
+    align-self: end;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #userEmail {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dash { padding: 28px 32px 50px; }
+
+  .panel { padding: 22px 24px; }
+
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .plant-table thead { display: table-header-group; }
+
+  .plant-table tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+  }
+
+  .plant-table th,
+  .plant-table td {
+    display: table-cell;
+    padding: 10px 12px;
+    border-top: 1px solid #edf1ed;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .plant-table th {
+    border-top: 0;
+    color: #718075;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .cell-code,
+  .cell-photos,
+  .cell-actions { white-space: nowrap; }
+
+  .plant-table .cell-actions,
+  .plant-table th:last-child { text-align: right; }
+
+  .cell-actions button + button { margin-left: 8px; }
+}

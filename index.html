@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Cloud | ทะเบียนพรรณไม้</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- แผนที่ Leaflet 1.9.4 (integrity: ไม่ใช้ไฟล์ถ้าไฟล์บน CDN ถูกแก้) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">🌿 Plant Cloud</div>
+    <a class="nav-button" href="admin.html">🔒 หลังบ้าน</a>
+  </div>
+
+  <div class="hero">
+    <h2>สำรวจโลกสีเขียวของเรา</h2>
+    <p>ระบบทะเบียนพรรณไม้ภายในโรงเรียน</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ซ่อนไว้จนกว่าจะมีต้นที่ปักหมุดแล้ว -->
+  <section id="mapSection" class="map-section" hidden>
+    <h3>🗺️ แผนที่พรรณไม้</h3>
+    <div id="plantMap" class="plant-map"></div>
+  </section>
+
+  <section class="summary">
+    🌳 พรรณไม้ทั้งหมดในทะเบียน
+    <strong id="count">กำลังโหลด...</strong>
+  </section>
+
+  <section class="list-section">
+    <h3>🌱 รายการพรรณไม้</h3>
+
+    <input
+      type="search"
+      id="search"
+      placeholder="ค้นหาชื่อหรือรหัสพรรณไม้..."
+    >
+
+    <ul id="list">
+      <li class="message">กำลังโหลดข้อมูล...</li>
+    </ul>
+  </section>
+
+</main>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="ปิด">✕</button>
+  <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="รูปก่อนหน้า">‹</button>
+  <figure>
+    <img id="lightboxImage" alt="">
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+  <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="รูปถัดไป">›</button>
+</div>
+
+<footer>
+  🌿 Plant Cloud · ทะเบียนพรรณไม้เพื่อพื้นที่สีเขียวที่ยั่งยืน
+  <br>
+  <small>
+    รูปตัวอย่างพรรณไม้จาก
+    <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>
+    · <a href="image-credits.md" target="_blank">เครดิตผู้ถ่ายภาพ</a>
+    · <a href="admin.html">สำหรับผู้ดูแล</a>
+  </small>
+</footer>
+
+<!-- integrity: เบราว์เซอร์จะไม่รันไฟล์นี้ ถ้าไฟล์บน CDN ถูกแก้ไปจากเวอร์ชัน 2.45.4 ที่ตรวจไว้
+     (ต้องมีทั้งสองหน้า เพราะหน้านี้อยู่เว็บเดียวกับหน้าหลังบ้านที่เก็บการล็อกอินไว้) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="common.js"></script>
+<script src="map.js"></script>
+<script src="public.js"></script>
+<script>loadPlants().then(ok => { if (ok) renderPlantMap(); });</script>
+
+</body>
+</html>

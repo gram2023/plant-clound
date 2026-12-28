@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- จำกัดแหล่งที่หน้านี้โหลดสคริปต์และส่งข้อมูลได้ ลดความเสียหายถ้ามีโค้ดแปลกปลอม
+     (หน้านี้เก็บการล็อกอินของแอดมินไว้ในเบราว์เซอร์) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; img-src 'self' blob: data: https://*.supabase.co https://tile.openstreetmap.org; connect-src https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="robots" content="noindex">
+<title>Plant Cloud | หลังบ้าน</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- แผนที่ Leaflet 1.9.4 (integrity: ไม่รันถ้าไฟล์บน CDN ถูกแก้) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+<main id="loginSection" hidden>
+  <div class="login-brand">🌿 Plant Cloud · หลังบ้าน</div>
+
+  <form class="login-card" id="loginForm">
+    <h3>🔒 เข้าสู่ระบบผู้ดูแล</h3>
+    <p>สำหรับครูและผู้ดูแลทะเบียนพรรณไม้</p>
+
+    <label for="loginEmail">อีเมล</label>
+    <input type="email" id="loginEmail" required autocomplete="username">
+
+    <label for="loginPassword">รหัสผ่าน</label>
+    <input type="password" id="loginPassword" required autocomplete="current-password">
+
+    <button type="submit" id="loginSubmit">เข้าสู่ระบบ</button>
+
+    <p id="loginMessage" class="error" role="alert"></p>
+
+    <p><a href="index.html">← กลับหน้าหลัก</a></p>
+  </form>
+</main>
+
+<div id="adminSection" hidden>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">🌿 Plant Cloud <small>หลังบ้าน</small></div>
+
+    <nav class="sidebar-nav" aria-label="เมนูหลังบ้าน">
+      <button type="button" data-view="overview">▣ ภาพรวม</button>
+      <button type="button" data-view="plants">🌱 พรรณไม้</button>
+      <a href="index.html">🏠 <span class="wide-only">ดู</span>หน้าบ้าน</a>
+    </nav>
+
+    <div class="sidebar-user">
+      <span id="userEmail"></span>
+      <button type="button" id="logoutButton" hidden>ออกจากระบบ</button>
+    </div>
+  </aside>
+
+  <main class="dash">
+
+    <p id="dashMessage" role="status"></p>
+
+    <section id="overviewView" hidden>
+      <h2 class="view-title">▣ ภาพรวม</h2>
+
+      <div class="stats">
+        <div class="stat"><strong id="statTotal">–</strong><span>🌳 พรรณไม้ทั้งหมด</span></div>
+        <div class="stat"><strong id="statPhotos">–</strong><span>📷 รูปทั้งหมด</span></div>
+        <div class="stat"><strong id="statNoPhoto">–</strong><span>🌱 ต้นที่ยังไม่มีรูป</span></div>
+        <div class="stat"><strong id="statLocations">–</strong><span>📍 จุดปลูก</span></div>
+      </div>
+
+      <div class="overview-grid">
+        <section class="panel">
+          <h3>⚠️ ต้องเติมข้อมูล</h3>
+          <ul id="attentionList" class="overview-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h3>🆕 เพิ่มล่าสุด</h3>
+          <ul id="recentList" class="overview-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section id="plantsView" class="panel" hidden>
+      <div class="view-head">
+        <h2>🌱 พรรณไม้ <span id="plantTotal"></span></h2>
+        <button type="button" id="addPlantButton">➕ เพิ่มพรรณไม้</button>
+      </div>
+
+      <input
+        type="search"
+        id="plantSearch"
+        placeholder="ค้นหารหัส ชื่อ หรือสถานที่ปลูก..."
+        aria-label="ค้นหาพรรณไม้"
+      >
+
+      <table class="plant-table">
+        <thead>
+          <tr>
+            <th>รูป</th>
+            <th>รหัส</th>
+            <th>ชื่อพรรณไม้</th>
+            <th>สถานที่ปลูก</th>
+            <th>จำนวนรูป</th>
+            <th>แผนที่</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="plantRows"></tbody>
+      </table>
+    </section>
+
+  </main>
+
+</div>
+
+<dialog id="plantDialog" aria-labelledby="formTitle">
+  <section class="form-section" id="formSection">
+    <h3 id="formTitle">➕ เพิ่มข้อมูลพรรณไม้</h3>
+
+    <form id="plantForm">
+
+      <label>รหัสพรรณไม้ *</label>
+      <input id="code" placeholder="เช่น P001" required>
+
+      <label>ชื่อพรรณไม้ *</label>
+      <input id="thaiName" placeholder="ชื่อพรรณไม้" required>
+
+      <label>ชื่อวิทยาศาสตร์</label>
+      <input id="scientificName" placeholder="ชื่อวิทยาศาสตร์">
+
+      <label>สถานที่ปลูก</label>
+      <input id="location" placeholder="สถานที่ปลูก">
+      <fieldset id="pinField" class="pin-field">
+        <legend>🗺️ ตำแหน่งบนแผนที่</legend>
+        <div id="pinMap" class="pin-map"></div>
+        <div class="pin-buttons">
+          <button type="button" id="pinLocate">📍 ใช้ตำแหน่งที่ฉันยืนอยู่</button>
+          <button type="button" id="pinClear" class="cancel-button">ลบหมุด</button>
+        </div>
+        <p id="pinStatus" class="pin-status">ยังไม่ได้ปักหมุด — แตะบนแผนที่เพื่อปัก</p>
+        <p id="pinMessage" class="pin-message" role="status"></p>
+      </fieldset>
+
+      <label class="image-label">
+        รูปพรรณไม้ (ไม่เกิน 5 รูป)
+        <span class="image-counter" id="imageCounter">0/5</span>
+      </label>
+
+      <div class="image-grid" id="imageGrid">
+        <label class="add-image" id="addImageTile">
+          <span>📷</span>
+          เพิ่มรูป
+          <input type="file" id="imageInput" accept="image/*" multiple>
+        </label>
+      </div>
+
+      <p class="hint">รูปจะถูกย่อขนาดอัตโนมัติก่อนอัปโหลด กด ✕ เพื่อเอารูปออก</p>
+
+      <button type="submit" id="saveButton">
+        บันทึกข้อมูล
+      </button>
+
+      <button type="button" id="cancelEditButton" class="cancel-button">
+        ยกเลิก
+      </button>
+
+      <p id="formMessage" role="status"></p>
+
+    </form>
+  </section>
+</dialog>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="ปิด">✕</button>
+  <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="รูปก่อนหน้า">‹</button>
+  <figure>
+    <img id="lightboxImage" alt="">
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+  <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="รูปถัดไป">›</button>
+</div>
+
+<footer>
+  🌿 Plant Cloud · ทะเบียนพรรณไม้เพื่อพื้นที่สีเขียวที่ยั่งยืน
+  <br>
+  <small>
+    รูปตัวอย่างพรรณไม้จาก
+    <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>
+    · <a href="image-credits.md" target="_blank">เครดิตผู้ถ่ายภาพ</a>
+  </small>
+</footer>
+
+<!-- integrity: เบราว์เซอร์จะไม่รันไฟล์นี้ ถ้าไฟล์บน CDN ถูกแก้ไปจากเวอร์ชัน 2.45.4 ที่ตรวจไว้ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="common.js"></script>
+<script src="map.js"></script>
+<script src="dashboard.js"></script>
+<script src="pinpicker.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
